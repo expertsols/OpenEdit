@@ -1,0 +1,33 @@
+{
+  "name": "@openedit/angular",
+  "version": "0.1.0",
+  "description": "Standalone Angular OpenEdit. Editor engine is bundled; only @angular/core is a peer dependency.",
+  "license": "MIT",
+  "type": "module",
+  "files": ["dist"],
+  "publishConfig": {
+    "access": "public",
+    "directory": "dist"
+  },
+  "scripts": {
+    "build": "ng-packagr -p ng-package.json && vite build --config vite.bundle.config.ts && node ./scripts/strip-deps.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@openedit/html": "0.1.0"
+  },
+  "peerDependencies": {
+    "@angular/core": "^19.0.0 || ^20.0.0"
+  },
+  "devDependencies": {
+    "@angular/compiler": "^19.2.0",
+    "@angular/compiler-cli": "^19.2.0",
+    "@angular/core": "^19.2.0",
+    "ng-packagr": "^19.2.0",
+    "rxjs": "^7.8.2",
+    "tslib": "^2.8.1",
+    "typescript": "~5.8.3",
+    "vite": "^7.1.12",
+    "zone.js": "^0.15.0"
+  }
+}

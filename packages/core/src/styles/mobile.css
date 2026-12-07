@@ -1,0 +1,118 @@
+@media (max-width: 768px) {
+  .oe-button,
+  .oe-style-select select,
+  .oe-menu-item,
+  .oe-text-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .oe-mobile .oe-toolbar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+  }
+
+  .oe-mobile .oe-menubar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+  }
+
+  .oe-mobile .oe-menubar-btn {
+    min-height: 44px;
+    padding-inline: 0.85rem;
+  }
+
+  .oe-mobile-header {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 52px;
+    padding: 0.25rem 0.4rem;
+    padding-top: max(0.25rem, env(safe-area-inset-top));
+    border-bottom: 1px solid var(--oe-border);
+    background: var(--oe-surface);
+  }
+
+  .oe-mobile-title {
+    flex: 1;
+    margin: 0;
+    text-align: center;
+    font-weight: 680;
+    letter-spacing: -0.02em;
+  }
+
+  .oe-mobile .oe-canvas,
+  .oe-mobile .oe-prosemirror {
+    min-height: 46vh;
+  }
+
+  .oe-mobile-bottom {
+    position: sticky;
+    bottom: var(--oe-keyboard-inset, 0px);
+    z-index: 5;
+    display: flex;
+    justify-content: space-around;
+    gap: 0.25rem;
+    padding: 0.35rem 0.45rem calc(0.35rem + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--oe-border);
+    background: var(--oe-surface);
+  }
+
+  .oe-shell[data-fullscreen='true'] .oe-mobile-bottom {
+    position: sticky;
+  }
+
+  .oe-sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    display: flex;
+    align-items: flex-end;
+    background: rgba(15, 23, 42, 0.46);
+    padding-bottom: var(--oe-keyboard-inset, 0px);
+  }
+
+  .oe-sheet-frame {
+    width: 100%;
+  }
+
+  .oe-popover-panel.oe-popover-sheet {
+    position: relative;
+    top: auto;
+    right: auto;
+    left: auto;
+    width: 100%;
+    max-width: none;
+    max-height: min(70dvh, 520px);
+    border-radius: 16px 16px 0 0;
+    padding-bottom: calc(0.9rem + env(safe-area-inset-bottom));
+  }
+
+  .oe-dialog-backdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .oe-dialog {
+    width: 100%;
+    max-height: min(92dvh, 760px);
+    border-radius: 16px 16px 0 0;
+    padding-bottom: calc(0.9rem + env(safe-area-inset-bottom));
+  }
+
+  .oe-prosemirror [data-resize-handle] {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+@media (pointer: coarse) {
+  .oe-prosemirror [data-resize-handle] {
+    width: 28px;
+    height: 28px;
+  }
+}

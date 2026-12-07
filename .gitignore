@@ -1,0 +1,48 @@
+# Dependencies
+node_modules/
+
+# Build outputs (published from CI / local build, not source)
+dist/
+dist-browser/
+packages/*/dist/
+packages/angular/src/generated/
+
+# Tooling / caches
+.DS_Store
+Thumbs.db
+*.local
+.vite/
+coverage/
+*.tsbuildinfo
+.eslintcache
+.turbo/
+.cache/
+
+# Secrets & local env (never commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.pfx
+*.key
+id_rsa*
+credentials.json
+service-account*.json
+*.keystore
+
+# Editor / OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json.example
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Test / Playwright
+test-results/
+playwright-report/

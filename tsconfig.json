@@ -1,0 +1,38 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "useDefineForClassFields": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "types": ["vite/client", "node"],
+    "noFallthroughCasesInSwitch": true,
+    "paths": {
+      "@openedit/core": ["./packages/core/src/index.ts"],
+      "@openedit/core/styles/*": ["./packages/core/src/styles/*"],
+      "@openedit/html": ["./packages/html/src/index.ts"],
+      "@openedit/react": ["./packages/react/src/index.ts"],
+      "@openedit/vue": ["./packages/vue/src/index.ts"],
+      "@openedit/angular": ["./packages/angular/src/public-api.ts"]
+    }
+  },
+  "include": [
+    "src",
+    "tests",
+    "examples/react.tsx",
+    "examples/nextjs",
+    "vite.config.ts",
+    "packages/core/src",
+    "packages/html/src",
+    "packages/react/src"
+  ],
+  "exclude": ["dist", "dist-browser", "node_modules", "packages/*/dist"]
+}

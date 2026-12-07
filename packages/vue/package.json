@@ -1,0 +1,39 @@
+{
+  "name": "@openedit/vue",
+  "version": "0.1.0",
+  "description": "Standalone Vue 3 OpenEdit. Editor engine is bundled; only Vue is a peer dependency.",
+  "license": "MIT",
+  "type": "module",
+  "files": ["dist"],
+  "main": "./dist/openedit-vue.js",
+  "module": "./dist/openedit-vue.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/openedit-vue.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "vite build",
+    "typecheck": "vue-tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {},
+  "peerDependencies": {
+    "vue": "^3.4.0"
+  },
+  "devDependencies": {
+    "@openedit/core": "0.1.0",
+    "@openedit/html": "0.1.0",
+    "@vitejs/plugin-vue": "^6.0.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.1.12",
+    "vite-plugin-dts": "^4.5.4",
+    "vue": "^3.5.13",
+    "vue-tsc": "^2.2.8"
+  }
+}

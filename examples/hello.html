@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OpenEdit — hello</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: "Segoe UI", system-ui, sans-serif;
+        background: #f7f8f5;
+        color: #0f172a;
+      }
+      main {
+        width: min(720px, 100%);
+        margin: 0 auto;
+        padding: 1.5rem 1rem 3rem;
+      }
+      h1 {
+        font-size: 1.25rem;
+        margin: 0 0 0.35rem;
+      }
+      p.lead {
+        color: #64748b;
+        margin: 0 0 1rem;
+      }
+      #editor {
+        min-height: 12rem;
+      }
+      .hint {
+        margin-top: 1rem;
+        font-size: 0.9rem;
+        color: #64748b;
+      }
+      .hint code {
+        background: #e2e8f0;
+        padding: 0.1em 0.35em;
+        border-radius: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>OpenEdit</h1>
+      <p class="lead">Plain HTML + one script. No framework.</p>
+      <div id="editor"></div>
+      <p class="hint">
+        Needs <code>dist-browser/openedit.js</code>. From the repo root:
+        <code>npm run build:browser</code>, then open this file.
+      </p>
+    </main>
+
+    <!-- Product shape for any static site: script tag → OpenEdit.create -->
+    <script src="../dist-browser/openedit.js"></script>
+    <script>
+      if (!window.OpenEdit || typeof OpenEdit.create !== "function") {
+        document.querySelector(".hint").innerHTML =
+          "Missing <code>../dist-browser/openedit.js</code>. Run <code>npm run build:browser</code> in the OpenEdit folder, then reload.";
+      } else {
+        const editor = OpenEdit.create({
+          element: "#editor",
+          content: "<p>Hello from a simple HTML page.</p>",
+          theme: "auto",
+        });
+
+        editor.on("change", function (payload) {
+          console.log("change", payload.text);
+        });
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,39 @@
+{
+  "name": "@openedit/html",
+  "version": "0.1.0",
+  "description": "Standalone Standard HTML OpenEdit. Zero runtime dependencies — TipTap and styles are bundled.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": ["**/*.css", "./dist/openedit.js"],
+  "files": ["dist"],
+  "main": "./dist/openedit-html.js",
+  "module": "./dist/openedit-html.js",
+  "types": "./dist/index.d.ts",
+  "unpkg": "./dist/openedit.js",
+  "jsdelivr": "./dist/openedit.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/openedit-html.js"
+    },
+    "./openedit.js": "./dist/openedit.js",
+    "./styles.css": "./dist/openedit-html.css",
+    "./package.json": "./package.json"
+  },
+
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "vite build && vite build --config vite.browser.config.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@openedit/core": "0.1.0",
+    "@tiptap/core": "^3.31.3",
+    "typescript": "^5.9.3",
+    "vite": "^7.1.12",
+    "vite-plugin-dts": "^4.5.4"
+  }
+}

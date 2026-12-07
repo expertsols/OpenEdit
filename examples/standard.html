@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f7f8f5" />
+    <title>OpenEdit — Standard HTML example</title>
+    <style>
+      .ex-boot-error {
+        max-width: 40rem;
+        margin: 2rem auto;
+        padding: 1.25rem 1.4rem;
+        border: 1px solid #fecaca;
+        border-radius: 12px;
+        background: #fef2f2;
+        color: #7f1d1d;
+        font-family: "Segoe UI", system-ui, sans-serif;
+        line-height: 1.5;
+      }
+      .ex-boot-error code {
+        background: #fee2e2;
+        padding: 0.1em 0.35em;
+        border-radius: 4px;
+      }
+    </style>
+  </head>
+  <body class="ex-page">
+    <div class="ex" id="app">
+      <p class="ex-brand">OpenEdit</p>
+      <p class="ex-kicker">Standard HTML</p>
+      <p class="ex-lead">
+        OpenEdit using standard HTML, CSS and JavaScript — no framework required.
+      </p>
+
+      <div class="ex-editor">
+        <div id="editor"></div>
+        <p class="ex-status" id="destroyed-note" hidden>Editor destroyed. Click Recreate to mount again.</p>
+      </div>
+
+      <section class="ex-section" aria-label="Editor API">
+        <h2>Editor API</h2>
+        <div class="ex-actions" id="actions"></div>
+        <p class="ex-status" id="status" role="status"></p>
+      </section>
+
+      <section class="ex-section" aria-label="Output">
+        <h2>Output</h2>
+        <div class="ex-tabs" role="tablist" aria-label="Output format" id="output-tabs"></div>
+        <div class="ex-panel"><pre id="output"> </pre></div>
+      </section>
+
+      <section class="ex-section" aria-label="Events">
+        <h2>Events</h2>
+        <div class="ex-events"><ol id="events"><li>No events yet.</li></ol></div>
+      </section>
+    </div>
+
+    <script type="module">
+      /**
+       * Boot strategy:
+       * - http(s) via Vite → import TypeScript source (best for local dev)
+       * - file:// double-click → load ../dist-browser/openedit.js (run npm run build:browser first)
+       */
+      function showBootError(title, details) {
+        document.body.innerHTML = `
+          <div class="ex-boot-error">
+            <h1 style="margin-top:0;font-size:1.15rem">${title}</h1>
+            <p>${details}</p>
+            <p><strong>Easiest fix</strong> — from the project folder run:</p>
+            <p><code>npm run example:standard</code></p>
+            <p>Or build the browser file, then reopen this page:</p>
+            <p><code>npm run build:browser</code></p>
+            <p>Then open <code>examples/standard.html</code> again (file:// works after that build).</p>
+          </div>
+        `;
+      }
+
+      function loadScript(src) {
+        return new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = src;
+          script.onload = () => resolve();
+          script.onerror = () => reject(new Error(`Could not load ${src}`));
+          document.head.appendChild(script);
+        });
+      }
+
+      async function boot() {
+        const usingFileProtocol = location.protocol === "file:";
+        let create;
+        let EXAMPLE_HTML;
+        let EXAMPLE_JSON;
+        let formatExampleJson;
+        let API_CONTROLS;
+        let OUTPUT_MODES;
+        let createEventLog;
+        let summarizeChange;
+
+        async function bootFromBundle() {
+          try {
+            await loadScript("../dist-browser/openedit.js");
+          } catch {
+            showBootError(
+              "OpenEdit browser bundle not found",
+              "This page needs <code>dist-browser/openedit.js</code>. Run <code>npm run build:browser</code> first, or use <code>npm run example:standard</code>.",
+            );
+            return false;
+          }
+
+          const globalOpenEdit = window.OpenEdit;
+          if (!globalOpenEdit?.create) {
+            showBootError(
+              "OpenEdit global missing",
+              "The script loaded, but <code>OpenEdit.create</code> was not found.",
+            );
+            return false;
+          }
+
+          create = globalOpenEdit.create.bind(globalOpenEdit);
+          EXAMPLE_HTML =
+            "<h2>Example document</h2><p>Loaded with <strong>setHTML</strong>.</p><ul><li>One</li><li>Two</li></ul>";
+          EXAMPLE_JSON = {
+            type: "doc",
+            content: [
+              {
+                type: "heading",
+                attrs: { level: 1 },
+                content: [{ type: "text", text: "Welcome to OpenEdit" }],
+              },
+              {
+                type: "paragraph",
+                content: [
+                  { type: "text", text: "Standard HTML example using the browser bundle." },
+                ],
+              },
+            ],
+          };
+          formatExampleJson = (json) => JSON.stringify(json, null, 2);
+          API_CONTROLS = [
+            { id: "getHtml", label: "Get HTML" },
+            { id: "getJson", label: "Get JSON" },
+            { id: "getText", label: "Get Text" },
+            { id: "setHtml", label: "Set Example HTML" },
+            { id: "setJson", label: "Set Example JSON" },
+            { id: "clear", label: "Clear" },
+            { id: "focus", label: "Focus" },
+            { id: "undo", label: "Undo" },
+            { id: "redo", label: "Redo" },
+            { id: "destroy", label: "Destroy" },
+            { id: "recreate", label: "Recreate" },
+          ];
+          OUTPUT_MODES = [
+            { id: "html", label: "HTML" },
+            { id: "json", label: "JSON" },
+            { id: "text", label: "Text" },
+          ];
+          createEventLog = (limit = 40) => {
+            let nextId = 1;
+            let events = [];
+            return {
+              push(type, detail) {
+                const entry = {
+                  id: nextId++,
+                  at: new Date().toLocaleTimeString(),
+                  type,
+                  detail,
+                };
+                events = [entry, ...events].slice(0, limit);
+                return entry;
+              },
+              list: () => events,
+            };
+          };
+          summarizeChange = (text, max = 72) => {
+            const compact = String(text).replace(/\s+/g, " ").trim();
+            return compact.length <= max ? compact : `${compact.slice(0, max - 1)}…`;
+          };
+
+          const style = document.createElement("style");
+          style.textContent = `
+            body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: #f7f8f5; color: #0f172a; }
+            .ex { width: min(960px, 100%); margin: 0 auto; padding: 16px; }
+            .ex-brand { font-weight: 720; margin: 0; }
+            .ex-kicker { color: #2563eb; font-weight: 650; margin: 0.15rem 0 0; }
+            .ex-lead { color: #64748b; margin: 0.35rem 0 1rem; }
+            .ex-section { margin-top: 1rem; }
+            .ex-actions, .ex-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+            .ex-actions button, .ex-tabs button {
+              min-height: 40px; border: 1px solid #e2e8f0; border-radius: 999px;
+              background: #fff; padding: 0.35rem 0.8rem; cursor: pointer;
+            }
+            .ex-panel, .ex-events { border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; }
+            .ex-panel pre, .ex-events ol { margin: 0; padding: 0.85rem; max-height: 240px; overflow: auto; white-space: pre-wrap; }
+            .ex-events ol { list-style: none; }
+            .ex-status { color: #64748b; min-height: 1.2rem; }
+          `;
+          document.head.appendChild(style);
+          return true;
+        }
+
+        if (usingFileProtocol) {
+          if (!(await bootFromBundle())) return;
+        } else {
+          try {
+            await import("./_shared/example.css");
+            ({ create } = await import("@openedit/html"));
+            ({ EXAMPLE_HTML, EXAMPLE_JSON, formatExampleJson } = await import(
+              "./_shared/sampleContent.ts"
+            ));
+            ({ API_CONTROLS, OUTPUT_MODES, createEventLog, summarizeChange } = await import(
+              "./_shared/workbenchMeta.ts"
+            ));
+          } catch {
+            if (!(await bootFromBundle())) return;
+          }
+        }
+
+        const editorHost = document.getElementById("editor");
+        const actionsEl = document.getElementById("actions");
+        const statusEl = document.getElementById("status");
+        const outputEl = document.getElementById("output");
+        const eventsEl = document.getElementById("events");
+        const tabsEl = document.getElementById("output-tabs");
+        const destroyedNote = document.getElementById("destroyed-note");
+
+        const eventLog = createEventLog();
+        let outputMode = "html";
+        let pinned = null;
+        let live = null;
+        let editor = null;
+
+        function setStatus(message) {
+          statusEl.textContent = message;
+        }
+
+        function renderEvents() {
+          const items = eventLog.list();
+          if (items.length === 0) {
+            eventsEl.innerHTML = "<li>No events yet.</li>";
+            return;
+          }
+          eventsEl.innerHTML = items
+            .map(
+              (event) =>
+                `<li><strong>${event.type}</strong>${
+                  event.detail ? ` — ${escapeHtml(event.detail)}` : ""
+                }<span> · ${event.at}</span></li>`,
+            )
+            .join("");
+        }
+
+        function escapeHtml(value) {
+          return value
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;");
+        }
+
+        function push(type, detail) {
+          eventLog.push(type, detail);
+          renderEvents();
+        }
+
+        function renderOutput() {
+          const source = pinned ?? live;
+          const value =
+            outputMode === "json"
+              ? source?.json ?? ""
+              : outputMode === "text"
+                ? source?.text ?? ""
+                : source?.html ?? "";
+          outputEl.textContent = value || " ";
+        }
+
+        function snapshotFromEditor() {
+          if (!editor || editor.isDestroyed()) return null;
+          return {
+            html: editor.getHTML(),
+            json: formatExampleJson(editor.getJSON()),
+            text: editor.getText(),
+          };
+        }
+
+        function setActionEnabled(enabled) {
+          actionsEl.querySelectorAll("button").forEach((button) => {
+            const id = button.dataset.action;
+            button.disabled = !enabled && id !== "recreate";
+          });
+        }
+
+        function mountEditor() {
+          if (editor && !editor.isDestroyed()) editor.destroy();
+          editorHost.replaceChildren();
+          destroyedNote.hidden = true;
+
+          editor = create({
+            element: "#editor",
+            content: EXAMPLE_JSON,
+            theme: "auto",
+            onChange: (change) => {
+              live = {
+                html: change.html,
+                json: formatExampleJson(change.json),
+                text: change.text,
+              };
+              renderOutput();
+              push("change", summarizeChange(change.text));
+            },
+          });
+
+          setActionEnabled(true);
+          push("recreate");
+          setStatus("Editor ready");
+          renderOutput();
+        }
+
+        function destroyEditor() {
+          if (!editor || editor.isDestroyed()) return;
+          editor.destroy();
+          editor = null;
+          live = null;
+          pinned = null;
+          editorHost.replaceChildren();
+          destroyedNote.hidden = false;
+          setActionEnabled(false);
+          renderOutput();
+          push("destroy");
+          setStatus("Editor destroyed");
+        }
+
+        function run(id) {
+          if ((!editor || editor.isDestroyed()) && id !== "recreate") {
+            setStatus("Editor is not available. Use Recreate.");
+            return;
+          }
+
+          try {
+            switch (id) {
+              case "getHtml":
+                pinned = snapshotFromEditor();
+                outputMode = "html";
+                renderOutput();
+                push("getHTML", summarizeChange(pinned?.text ?? ""));
+                setStatus("HTML shown in Output");
+                break;
+              case "getJson":
+                pinned = snapshotFromEditor();
+                outputMode = "json";
+                renderOutput();
+                push("getJSON");
+                setStatus("JSON shown in Output");
+                break;
+              case "getText":
+                pinned = snapshotFromEditor();
+                outputMode = "text";
+                renderOutput();
+                push("getText", summarizeChange(pinned?.text ?? ""));
+                setStatus("Text shown in Output");
+                break;
+              case "setHtml":
+                editor.setHTML(EXAMPLE_HTML);
+                push("setHTML");
+                setStatus("Example HTML applied");
+                break;
+              case "setJson":
+                editor.setJSON(EXAMPLE_JSON);
+                push("setJSON");
+                setStatus("Example JSON applied");
+                break;
+              case "clear":
+                editor.clear();
+                push("clear");
+                setStatus("Document cleared");
+                break;
+              case "focus":
+                editor.focus("end");
+                push("focus");
+                setStatus("Editor focused");
+                break;
+              case "undo":
+                editor.undo();
+                push("undo");
+                setStatus("Undo");
+                break;
+              case "redo":
+                editor.redo();
+                setStatus("Redo");
+                push("redo");
+                break;
+              case "destroy":
+                destroyEditor();
+                break;
+              case "recreate":
+                mountEditor();
+                break;
+              default:
+                break;
+            }
+          } catch (error) {
+            const message = error instanceof Error ? error.message : "Action failed";
+            push("error", message);
+            setStatus(message);
+          }
+        }
+
+        API_CONTROLS.forEach((control) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = control.label;
+          button.dataset.action = control.id;
+          button.addEventListener("click", () => run(control.id));
+          actionsEl.appendChild(button);
+        });
+
+        OUTPUT_MODES.forEach((mode) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.role = "tab";
+          button.textContent = mode.label;
+          button.setAttribute("aria-selected", mode.id === outputMode ? "true" : "false");
+          button.addEventListener("click", () => {
+            outputMode = mode.id;
+            tabsEl.querySelectorAll("button").forEach((tab) => {
+              tab.setAttribute("aria-selected", tab === button ? "true" : "false");
+            });
+            renderOutput();
+          });
+          tabsEl.appendChild(button);
+        });
+
+        mountEditor();
+      }
+
+      boot();
+    </script>
+  </body>
+</html>
